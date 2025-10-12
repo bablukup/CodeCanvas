@@ -36,8 +36,9 @@ export function AppwriteProvider({ children }: { children: ReactNode }) {
     try {
       const currentUser = await account.get();
       setUser(currentUser as User);
-    } catch (error) {
-      // User not logged in
+    } catch (error: any) {
+      // User not logged in (401 is expected)
+      console.log("No active session");
       setUser(null);
     } finally {
       setLoading(false);
