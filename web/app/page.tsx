@@ -11,8 +11,10 @@ export default function RootPage() {
   useEffect(() => {
     if (!loading) {
       if (user) {
-        router.push("/(main)");
+        // User logged in - redirect to home (which shows dashboard from app/(main)/page.tsx)
+        router.push("/");
       } else {
+        // User not logged in - go to login
         router.push("/login");
       }
     }

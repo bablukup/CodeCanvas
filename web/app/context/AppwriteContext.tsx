@@ -25,9 +25,8 @@ const AppwriteContext = createContext<AppwriteContextType | undefined>(
 
 export function AppwriteProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
-  // Check if user is already logged in on mount
   useEffect(() => {
     checkUser();
   }, []);
@@ -37,8 +36,6 @@ export function AppwriteProvider({ children }: { children: ReactNode }) {
       const currentUser = await account.get();
       setUser(currentUser as User);
     } catch (error: any) {
-      // User not logged in (401 is expected)
-      console.log("No active session");
       setUser(null);
     } finally {
       setLoading(false);
@@ -51,20 +48,15 @@ export function AppwriteProvider({ children }: { children: ReactNode }) {
       const currentUser = await account.get();
       setUser(currentUser as User);
     } catch (error: any) {
-      console.error("Login error:", error);
       throw new Error(error.message || "Login failed");
     }
   }
 
   async function signup(email: string, password: string, name: string) {
     try {
-      // Create account
       await account.create(ID.unique(), email, password, name);
-
-      // Auto-login after signup
       await login(email, password);
     } catch (error: any) {
-      console.error("Signup error:", error);
       throw new Error(error.message || "Signup failed");
     }
   }
@@ -74,7 +66,6 @@ export function AppwriteProvider({ children }: { children: ReactNode }) {
       await account.deleteSession("current");
       setUser(null);
     } catch (error: any) {
-      console.error("Logout error:", error);
       throw new Error(error.message || "Logout failed");
     }
   }
@@ -86,7 +77,6 @@ export function AppwriteProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// Custom hook to use the context
 export function useAppwrite() {
   const context = useContext(AppwriteContext);
   if (context === undefined) {
